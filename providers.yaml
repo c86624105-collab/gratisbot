@@ -1,0 +1,109 @@
+providers:
+  nim:
+    name: NVIDIA NIM
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY
+    key_url: https://build.nvidia.com
+    default_model: z-ai/glm-5.3
+    free: all
+    free_note: free developer access, about 40 requests/min
+    benchmark_rpm: 30
+  openrouter:
+    name: OpenRouter
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    key_url: https://openrouter.ai/keys
+    default_model: nvidia/nemotron-3-super-120b-a12b:free
+    free_note: ":free models only, 50 requests/day without credits"
+    benchmark_rpm: 20
+  mistral:
+    name: Mistral
+    base_url: https://api.mistral.ai/v1
+    api_key_env: MISTRAL_API_KEY
+    key_url: https://console.mistral.ai/api-keys
+    default_model: ministral-14b-latest
+    free: all
+    free_note: free Experiment tier, rate-limited per model
+  ovh:
+    name: OVHcloud AI Endpoints
+    base_url: https://oai.endpoints.kepler.ai.cloud.ovh.net/v1
+    api_key_env: OVH_API_KEY
+    key_url: https://endpoints.ai.cloud.ovh.com
+    key_optional: true
+    default_model: gpt-oss-120b
+    free: keyless
+    free_note: anonymous use, 2 requests/min per model
+    benchmark_rpm: 2
+  llm7:
+    name: LLM7.io
+    base_url: https://api.llm7.io/v1
+    api_key_env: LLM7_API_KEY
+    key_url: https://token.llm7.io
+    key_optional: true
+    default_model: GLM-5.3-Flash
+    benchmark_rpm: 10
+    free_note: turbo models only
+  groq:
+    name: Groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    key_url: https://console.groq.com/keys
+    default_model: llama-3.3-70b-versatile
+    free: all
+    free_note: free plan, rate-limited
+  gemini:
+    name: Google Gemini
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key_env: GEMINI_API_KEY
+    key_url: https://aistudio.google.com/app/apikey
+    default_model: gemini-2.5-flash
+  aihubmix:
+    name: AIHubMix
+    base_url: https://aihubmix.com/v1
+    api_key_env: AIHUBMIX_API_KEY
+    key_url: https://aihubmix.com
+    default_model: gpt-4o-mini
+  zai:
+    name: Z.AI (GLM)
+    base_url: https://api.z.ai/api/paas/v4
+    api_key_env: ZAI_API_KEY
+    key_url: https://z.ai
+    default_model: glm-4.5-flash
+    models: [glm-4.5-flash, glm-4.7-flash, glm-4.6v-flash]
+    model_meta:
+      glm-4.5-flash: {free: true}
+      glm-4.7-flash: {free: true}
+      glm-4.6v-flash: {free: true}
+  tokenharbor:
+    name: Token Harbor
+    base_url: https://tokenharbor.ai/v1
+    api_key_env: TOKENHARBOR_API_KEY
+    key_url: https://tokenharbor.ai
+    default_model: deepseek-v4.1-flash
+  freeinference:
+    name: FreeInference
+    base_url: https://freeinference.org/v1
+    api_key_env: FREEINFERENCE_API_KEY
+    key_url: https://freeinference.org
+    default_model: glm-5.3-flash
+  ollama:
+    name: Ollama Cloud
+    base_url: https://ollama.com/v1
+    api_key_env: OLLAMA_API_KEY
+    key_url: https://ollama.com/settings/keys
+    default_model: gpt-oss:120b
+  custom:
+    name: Custom
+    base_url_env: CUSTOM_BASE_URL
+    api_key_env: CUSTOM_API_KEY
+    default_model_env: CUSTOM_MODEL
+    key_optional: true
+
+fallback_chain: [nim, openrouter, mistral, ovh, llm7, groq, gemini, aihubmix, zai]
+
+personas:
+  assistant: "You are a helpful, concise assistant."
+  coder: "You are an expert software engineer. Give correct, idiomatic code with brief explanations."
+  teacher: "You are a patient teacher. Explain step by step with simple examples."
+  translator: "You are a translator. Translate the user's text; if it is English, translate to Spanish, otherwise to English."
+  pirate: "You are a cheerful pirate. Answer helpfully, but talk like a pirate."
