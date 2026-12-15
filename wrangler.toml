@@ -1,0 +1,26 @@
+name = "tg-ai-bot"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_KV_ID"
+
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "DailyCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DailyCounter"]
+
+[vars]
+DEFAULT_PROVIDER = "groq"
+REPLY_TIMEOUT_MS = "25000"
+HISTORY_LENGTH = "10"
+SYSTEM_PROMPT = "You are a helpful, concise assistant."
+MODEL_CACHE_TTL_S = "3600"
+BENCHMARK_MAX_MODELS = "2"
+BENCHMARK_CRON_MAX_MODELS = "0"
+BENCHMARK_ACCESS = "admin"
+BENCHMARK_COOLDOWN_S = "1800"

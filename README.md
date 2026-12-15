@@ -199,28 +199,28 @@ The Python bot does not run on Workers as is. Python Workers run on Pyodide and 
 
 The `worker/` folder holds a separate, minimal TypeScript Worker instead:
 
-- It chats with fallback across NIM, OpenRouter, Mistral, OVHcloud, LLM7, Groq, and Gemini, keeps memory and settings in Workers KV, answers in groups only when mentioned, and honours `ADMIN_USER_IDS` and `ALLOWED_USER_IDS`.
-- Commands are text only: `/provider [id]`, `/model` (lists free models) or `/model <id>`, `/persona [text]`, `/keep`, `/reset`, `/refresh` (admins), `/help`.
-- The Worker uses `wrangler secret` keys only; the in-bot key and custom-provider setup described above is in the Python bot.
-- Model lists are cached in KV, refreshed on first use after `MODEL_CACHE_TTL_S`, and refreshed daily by the cron trigger in `wrangler.toml` (`crons = ["0 4 * * *"]`). Remove the `[triggers]` block if you don't want it.
-- It warns instead of sending when the selected model is not free or not listed, and `/keep` overrides that.
-- `/benchmark` shows the last results; `/benchmark run` (admins, cooldown) runs the same 4 checks on `BENCHMARK_MAX_MODELS` models (default 2) within a 20 s budget. Requests don't stream, so there is no TTFT, and tokens/s is measured over total latency. Set `BENCHMARK_CRON_MAX_MODELS` to also run it from the daily cron, which has a 15-minute limit. Keep that at 10 or fewer: each model takes 4 requests, and the free plan allows 50 per invocation.
+- This customized Worker uses **Groq only** (no provider fallback), keeps per-user conversation memory and settings in Workers KV, answers in groups only when mentioned or replied to, and honours `ADMIN_USER_IDS` and `ALLOWED_USER_IDS`.
+- A SQLite-backed Durable Object enforces one shared limit of **100 normal chat messages per UTC day** across all users. Commands do not consume the quota. The counter is atomic and survives Worker restarts.
+- Commands are text only: `/provider` (Groq only), `/model` (shows the fixed model), `/persona [text]`, `/reset`, `/refresh` (admins), `/help`. Benchmarking and model switching are disabled so the bot cannot accidentally use a different model.
+- The Worker uses `wrangler secret` keys only. `GROQ_API_KEY` is the only model-provider key; it does not use any other provider or fallback.
+- Groq model lists are cached in KV and refreshed on first use after `MODEL_CACHE_TTL_S`.
+- The model is fixed to `openai/gpt-oss-120b`; user settings cannot switch the provider or model.
 - It has no inline menus, no streaming, and no speed stats.
 
 Limits on the Workers Free plan that matter here:
 
 - 10 ms CPU per request. Waiting on the network does not count.
 - 50 outgoing requests per invocation. The Worker does not stream, to stay well under this.
-- KV allows 1,000 writes per day on Free, which is roughly 1,000 messages, and it is eventually consistent.
+- KV allows 1,000 writes per day on Free and is eventually consistent. The shared 100-message quota therefore uses a SQLite-backed Durable Object with atomic transactions, not KV.
 - Cloudflare's [limits page](https://developers.cloudflare.com/workers/platform/limits/) says HTTP requests have no duration limit while the client stays connected. A user report ([cloudflare-docs#30529](https://github.com/cloudflare/cloudflare-docs/issues/30529)) measured a 30 s cap on Free. The Worker therefore uses `REPLY_TIMEOUT_MS=25000` and fast default models.
 
 Deploy:
 
 1. Install Node 22 or newer. Current Wrangler requires it.
 2. `cd worker && npm install`
-3. `npx wrangler kv namespace create KV`, then put the returned id in `wrangler.toml`.
-4. Set secrets: `npx wrangler secret put TELEGRAM_BOT_TOKEN`, then the same for `WEBHOOK_SECRET`, `ADMIN_USER_IDS`, and each `*_API_KEY` you use.
-5. `npx wrangler deploy`
+3. `npx wrangler kv namespace create KV`, then put the returned id in `wrangler.toml` instead of `REPLACE_WITH_KV_ID`.
+4. Set secrets: `npx wrangler secret put TELEGRAM_BOT_TOKEN`, `npx wrangler secret put WEBHOOK_SECRET`, `npx wrangler secret put ADMIN_USER_IDS`, and `npx wrangler secret put GROQ_API_KEY`.
+5. `npx wrangler deploy`. Wrangler creates the SQLite-backed `DailyCounter` Durable Object using the migration in `wrangler.toml`.
 6. Register the webhook. You can use `python -m bot.main --set-webhook https://tg-ai-bot.<subdomain>.workers.dev` from the Python project, or call Telegram's `setWebhook` with `secret_token` yourself.
 
 ### Render and Koyeb (webhook)
